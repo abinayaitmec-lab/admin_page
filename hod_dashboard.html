@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HOD Dashboard - Student Innovation Showcase Platform">
+    <title>HOD Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Head of Dept.</h2>
+                <div style="font-size: 0.8rem; opacity: 0.8; margin-top: 0.5rem;" id="deptNameDisplay">Loading...</div>
+            </div>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a class="nav-link active" onclick="showSection('overview')">
+                            <span class="icon">📊</span>
+                            <span>Overview</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showSection('add-guide')">
+                            <span class="icon">👤</span>
+                            <span>Add Guide</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showSection('guides-list')">
+                            <span class="icon">👥</span>
+                            <span>View Guides</span>
+                        </a>
+                    </li>
+                    <li class="nav-item"
+                        style="margin-top: auto; padding-top: var(--spacing-xl); border-top: 1px solid rgba(255,255,255,0.1);">
+                        <a class="nav-link" onclick="logout()" style="color: var(--danger);">
+                            <span class="icon">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overviewSection" class="content-section">
+                <div class="content-header">
+                    <h1>Dashboard Overview</h1>
+                    <p>Welcome back, <span id="hodNameDisplay">HOD</span></p>
+                </div>
+
+                <div class="stats-grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg); margin-bottom: var(--spacing-xl);">
+                    <div class="card" style="border-left: 4px solid var(--primary);">
+                        <h3 style="color: var(--gray-600); font-size: 0.9rem; text-transform: uppercase;">Total Project
+                            Guides</h3>
+                        <p style="font-size: 2.5rem; font-weight: 700; color: var(--gray-900); margin-top: 0.5rem;"
+                            id="totalGuidesCount">0</p>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--secondary);">
+                        <h3 style="color: var(--gray-600); font-size: 0.9rem; text-transform: uppercase;">Organization
+                        </h3>
+                        <p style="font-size: 1.25rem; font-weight: 600; color: var(--gray-900); margin-top: 0.5rem;"
+                            id="orgNameCard">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Project Guide Section -->
+            <section id="add-guideSection" class="content-section hidden">
+                <div class="content-header">
+                    <h1>Add Project Guide</h1>
+                    <p>Create a new account for a Project Guide in your department</p>
+                </div>
+
+                <div class="card">
+                    <form onsubmit="createProjectGuide(event)">
+                        <div class="form-group">
+                            <label for="pgName">Full Name (Optional)</label>
+                            <input type="text" id="pgName" name="pgName" placeholder="e.g., Dr. Alan Smith">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pgEmail">Email Address *</label>
+                            <input type="email" id="pgEmail" name="pgEmail" placeholder="e.g., alan.smith@college.edu"
+                                required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Create Project Guide
+                        </button>
+                    </form>
+
+                    <!-- Credentials Display -->
+                    <div id="newPGCredentials"></div>
+                </div>
+            </section>
+
+            <!-- View Project Guides Section -->
+            <section id="guides-listSection" class="content-section hidden">
+                <div class="content-header">
+                    <h1>Project Guides</h1>
+                    <p>Manage all Project Guides in <span id="deptNameHeader">...</span></p>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pgTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="utils.js"></script>
+    <script src="supabase.js"></script>
+    <script src="auth.js"></script>
+    <script src="hod_dashboard.js"></script>
+</body>
+
+</html>

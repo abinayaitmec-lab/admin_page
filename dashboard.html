@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Super Admin Dashboard - Student Innovation Showcase Platform">
+    <title>Super Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Super Admin</h2>
+                <p id="userName">Admin Portal</p>
+            </div>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a class="nav-link active" onclick="showSection('organizations')">
+                            <span class="icon">📋</span>
+                            <span>Organizations</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showSection('create-org')">
+                            <span class="icon">➕</span>
+                            <span>Create Organization</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showSection('oa-list')">
+                            <span class="icon">👥</span>
+                            <span>Organization Admins</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showSection('create-oa')">
+                            <span class="icon">👤</span>
+                            <span>Create OA</span>
+                        </a>
+                    </li>
+                    <li class="nav-item"
+                        style="margin-top: auto; padding-top: var(--spacing-xl); border-top: 1px solid rgba(255,255,255,0.1);">
+                        <a class="nav-link" onclick="logout()" style="color: var(--danger);">
+                            <span class="icon">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Organizations Section -->
+            <section id="organizationsSection" class="content-section">
+                <div class="content-header">
+                    <h1>Organizations</h1>
+                    <p>View all registered organizations</p>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Organization Name</th>
+                                    <th>Organization ID</th>
+                                    <th>Created Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="organizationsTableBody">
+                                <tr>
+                                    <td colspan="3" class="text-center">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create Organization Section -->
+            <section id="create-orgSection" class="content-section hidden">
+                <div class="content-header">
+                    <h1>Create Organization</h1>
+                    <p>Add a new organization to the platform</p>
+                </div>
+
+                <div class="card">
+                    <form onsubmit="createOrganization(event)">
+                        <div class="form-group">
+                            <label for="orgName">Organization Name *</label>
+                            <input type="text" id="orgName" name="orgName" placeholder="Enter organization name"
+                                required autocomplete="organization">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Create Organization
+                        </button>
+                    </form>
+
+                    <div
+                        style="margin-top: var(--spacing-xl); padding: var(--spacing-lg); background: var(--gray-50); border-radius: var(--radius-md); border-left: 4px solid var(--primary);">
+                        <h4 style="margin-bottom: var(--spacing-sm); color: var(--gray-900);">ℹ️ Important Information
+                        </h4>
+                        <ul style="margin-left: var(--spacing-lg); color: var(--gray-700);">
+                            <li>Organization ID (OID) will be auto-generated</li>
+                            <li>OID format: ORG-YYYYMMDDHHMMSS-XXX</li>
+                            <li>OID will be required when creating Organization Admins</li>
+                            <li>Organization name must be unique</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Organization Admins List Section -->
+            <section id="oa-listSection" class="content-section hidden">
+                <div class="content-header">
+                    <h1>Organization Admins</h1>
+                    <p>Manage all Organization Admins</p>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Organization</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="oaTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create Organization Admin Section -->
+            <section id="create-oaSection" class="content-section hidden">
+                <div class="content-header">
+                    <h1>Create Organization Admin</h1>
+                    <p>Add a new Organization Admin</p>
+                </div>
+
+                <div class="card">
+                    <form onsubmit="createOA(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="oaEmail">OA Email Address *</label>
+                                <input type="email" id="oaEmail" name="oaEmail" placeholder="admin@organization.com"
+                                    required autocomplete="email">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="oaOrganization">Select Organization *</label>
+                                <select id="oaOrganization" name="oaOrganization" required>
+                                    <option value="">-- Select Organization --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Create Organization Admin
+                        </button>
+                    </form>
+
+                    <!-- Password Display Area -->
+                    <div id="generatedPassword"></div>
+
+                    <div
+                        style="margin-top: var(--spacing-xl); padding: var(--spacing-lg); background: var(--gray-50); border-radius: var(--radius-md); border-left: 4px solid var(--warning);">
+                        <h4 style="margin-bottom: var(--spacing-sm); color: var(--gray-900);">⚠️ Important Notes</h4>
+                        <ul style="margin-left: var(--spacing-lg); color: var(--gray-700);">
+                            <li>Initial password will be auto-generated</li>
+                            <li>Password format: OA_XXXXXXXX (8 random characters)</li>
+                            <li>You must share the password with the OA</li>
+                            <li>OA must use OID on first login</li>
+                            <li>OA will be required to change password after first login</li>
+                            <li>After password change, OA can login without OID</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="utils.js"></script>
+    <script src="supabase.js"></script>
+    <script src="auth.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

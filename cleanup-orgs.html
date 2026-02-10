@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleanup Organizations</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🧹 Cleanup Organizations</h1>
+                <p>Remove invalid organization entries</p>
+            </div>
+
+            <div id="status" style="margin-bottom: 1rem;"></div>
+
+            <button onclick="cleanupInvalidOrgs()" class="btn btn-primary">
+                Clean Up Invalid Organizations
+            </button>
+
+            <div id="results" style="margin-top: 1rem;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="utils.js"></script>
+    <script src="supabase.js"></script>
+
+    <script>
+        async function cleanupInvalidOrgs() {
+            const statusDiv = document.getElementById('status');
+            const resultsDiv = document.getElementById('results');
+
+            statusDiv.innerHTML = '<p>Processing...</p>';
+            resultsDiv.innerHTML = '';
+
+            const sb = getSupabase();
+
+            // Get all profiles with organization_name starting with "ORG-"
+            const { data: invalidProfiles, error: fetchError } = await sb
+                .from('profiles')
+                .select('*')
+                .like('organization_name', 'ORG-%');
+
+            if (fetchError) {
+                statusDiv.innerHTML = `<p style="color: red;">Error: ${fetchError.message}</p>`;
+                return;
+            }
+
+            if (!invalidProfiles || invalidProfiles.length === 0) {
+                statusDiv.innerHTML = '<p style="color: green;">No invalid organizations found!</p>';
+                return;
+            }
+
+            // Display what will be removed
+            resultsDiv.innerHTML = `
+                <h3>Found ${invalidProfiles.length} profiles with invalid organization names:</h3>
+                <ul style="text-align: left; max-height: 300px; overflow-y: auto;">
+                    ${invalidProfiles.map(p => `
+                        <li>
+                            <strong>Email:</strong> ${p.email}<br>
+                            <strong>Org Name:</strong> ${p.organization_name}<br>
+                            <strong>Role:</strong> ${p.role}
+                        </li>
+                    `).join('')}
+                </ul>
+                <p style="color: orange; margin-top: 1rem;">⚠️ These profiles will be DELETED. Continue?</p>
+                <button onclick="confirmDelete()" class="btn btn-danger" style="margin-right: 0.5rem;">
+                    Yes, Delete Them
+                </button>
+                <button onclick="location.reload()" class="btn btn-secondary">
+                    Cancel
+                </button>
+            `;
+
+            // Store the IDs for deletion
+            window.profilesToDelete = invalidProfiles.map(p => p.id);
+        }
+
+        async function confirmDelete() {
+            const statusDiv = document.getElementById('status');
+            const resultsDiv = document.getElementById('results');
+
+            if (!window.profilesToDelete || window.profilesToDelete.length === 0) {
+                return;
+            }
+
+            statusDiv.innerHTML = '<p>Deleting...</p>';
+
+            const sb = getSupabase();
+
+            // Delete all invalid profiles
+            const { error: deleteError } = await sb
+                .from('profiles')
+                .delete()
+                .in('id', window.profilesToDelete);
+
+            if (deleteError) {
+                statusDiv.innerHTML = `<p style="color: red;">Error deleting: ${deleteError.message}</p>`;
+                return;
+            }
+
+            // Also clean up localStorage
+            localStorage.removeItem('organizations');
+
+            statusDiv.innerHTML = `<p style="color: green;">✅ Successfully deleted ${window.profilesToDelete.length} invalid profiles!</p>`;
+            resultsDiv.innerHTML = `
+                <p>The database has been cleaned up.</p>
+                <button onclick="location.href='dashboard.html'" class="btn btn-primary">
+                    Go to Dashboard
+                </button>
+            `;
+
+            window.profilesToDelete = null;
+        }
+    </script>
+</body>
+
+</html>

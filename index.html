@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student Innovation Showcase Platform - Admin Login">
+  <title>Login - Student Innovation Showcase</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>Student Innovation Showcase</h1>
+        <p>Admin Portal Login</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="Enter your email" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required
+            autocomplete="current-password">
+        </div>
+
+        <!-- OA First Time Login Checkbox REMOVED -->
+        <!-- Logic is now handled automatically based on email status -->
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="firstTimeHod" name="firstTimeHod" onchange="handleCheckboxChange('hod')">
+          <label for="firstTimeHod">First Time HOD Login</label>
+        </div>
+
+        <div class="form-group hidden" id="oidGroup">
+          <label for="oid">Organization ID</label>
+          <input type="text" id="oid" name="oid" placeholder="Enter Organization ID (e.g., ORG-20260202-ABC)">
+        </div>
+
+        <div class="form-group hidden" id="dacGroup">
+          <label for="dac">Department Access Code</label>
+          <input type="text" id="dac" name="dac" placeholder="Enter DAC (e.g., DAC-XXXX-XXXX)">
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          Login
+        </button>
+      </form>
+
+      <div style="margin-top: 1.5rem; text-align: center; color: var(--gray-600); font-size: 0.875rem;">
+        <p>For assistance, contact Super Admin</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="utils.js"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // Handle checkbox changes (Mutually exclusive - HOD ONLY)
+    function handleCheckboxChange(type) {
+      if (type === 'hod') {
+        const hodCheckbox = document.getElementById('firstTimeHod');
+        const dacGroup = document.getElementById('dacGroup');
+        const dacInput = document.getElementById('dac');
+        const oidGroup = document.getElementById('oidGroup'); // Should stay hidden for HOD
+
+        if (hodCheckbox.checked) {
+          dacGroup.classList.remove('hidden');
+          dacInput.required = true;
+
+          // Ensure OA stuff is hidden just in case
+          oidGroup.classList.add('hidden');
+          document.getElementById('oid').required = false;
+        } else {
+          dacGroup.classList.add('hidden');
+          dacInput.required = false;
+
+          // Re-evaluate OID visibility based on email
+          handleEmailBlur();
+        }
+      }
+    }
+
+    // Check Email and Show/Hide OID
+    async function handleEmailBlur() {
+      const email = document.getElementById('email').value.trim();
+      const oidGroup = document.getElementById('oidGroup');
+      const oidInput = document.getElementById('oid');
+
+      // Don't check for superadmin or empty
+      if (!email || email === 'superadmin@showcase.com') {
+        oidGroup.classList.add('hidden');
+        oidInput.required = false;
+        return;
+      }
+
+      // Call auth.js helper
+      if (typeof checkEmailStatus === 'function') {
+        const status = await checkEmailStatus(email);
+        if (status.requiresOid) {
+          oidGroup.classList.remove('hidden');
+          oidInput.required = true;
+          // Optional: Show a subtle message?
+        } else {
+          oidGroup.classList.add('hidden');
+          oidInput.required = false;
+        }
+      }
+    }
+
+    // Handle login form submission
+    async function handleLogin(event) {
+      event.preventDefault();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const isFirstHod = document.getElementById('firstTimeHod').checked;
+      const oid = document.getElementById('oid').value.trim();
+      const dac = document.getElementById('dac').value.trim();
+
+      // Ensure button prevents double click
+      const btn = event.target.querySelector('button');
+      const originalText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = 'Logging in...';
+
+      try {
+        // isFirstLogin param removed/ignored for OA, handled dynamically
+        await login(email, password, oid, dac, isFirstHod);
+      } catch (e) {
+        console.error(e);
+        showNotification('An unexpected error occurred', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = originalText;
+      }
+    }
+
+    // Check if already logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      // Add blur listener
+      const emailInput = document.getElementById('email');
+      if (emailInput) {
+        emailInput.addEventListener('blur', handleEmailBlur);
+      }
+
+      const currentUser = getCurrentUser();
+      if (currentUser) {
+        if (currentUser.role === 'super_admin') {
+          window.location.href = 'dashboard.html';
+        } else if (currentUser.firstLogin) {
+          window.location.href = 'change-password.html';
+        } else if (currentUser.role === 'org_admin') {
+          window.location.href = 'oa_dashboard.html';
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
